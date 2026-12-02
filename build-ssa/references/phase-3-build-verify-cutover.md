@@ -18,6 +18,7 @@ Before building UI pages or fanning out parallel work, establish and verify the 
 * Initial versioned DB migration + clean-start migration runner.
 * Shared types / API contract (and MCP tool stubs if opted in).
 * Minimal server exposing `/healthz` + container/packaging configuration.
+* **If using `SUITE.md`:** Add the 1-line `SUITE.md` pointer (`surface`, pinned `suite_version`) to `AGENTS.md` (or `README.md`), vendor `suite-tokens.css` locally (for web surfaces), and keep `GET /healthz` unauthenticated and minimal (`{"status":"ok"}`).
 * **Foundation Gate:** Confirm a fresh DB migrates cleanly and the packaged app boots and responds `200` on `/healthz`.
 
 ### 3. Adaptive Autonomy & Mid-Build Checkpoints
@@ -40,7 +41,8 @@ Run verification against the **actual packaged artifact** (container, binary, or
 3. **MCP Verification (if enabled):** Tool discovery + read/write smoke tests and safety checks against an isolated test DB.
 4. **BYOK / Local-Model Verification (if applicable):** Run the full API and E2E suite in deterministic `mock` provider mode first, then run the opt-in live smoke test once (if the user provided credentials or local model weights) to verify real latency and structured parsing.
 5. **Optional Visual Verification (UI apps):** When helpful or requested, capture Playwright screenshots of key routes (light/dark, desktop/mobile) and inspect against `spec/design-system.md` for layout breaks, clipping, or contrast issues.
-6. **Requirements Coverage Matrix:** Present a final pass/fail checklist mapping every Must-Have v1 item, Bespoke Superpower, and stripped Non-Goal in `spec/requirements.md` to observed test evidence.
+6. **Suite Conformance Check (if using `SUITE.md`):** Verify against the app's `surface` and `SUITE.md` Hard Invariants (minimal `/healthz`, Lane B `401`/`403` JSON, authenticated `/.well-known/suite-app.json` if enabled, vendored CSS, safe backup/export, and pinned `suite_version`).
+7. **Requirements Coverage Matrix:** Present a final pass/fail checklist mapping every Must-Have v1 item, Bespoke Superpower, and stripped Non-Goal in `spec/requirements.md` to observed test evidence.
 
 ---
 
@@ -82,6 +84,7 @@ When replacing a populated SaaS:
 ## Post-Launch Evolution Mode
 
 When returning to an existing SSA that already contains live data:
+* **SUITE.md Version Pinning:** If the app uses `SUITE.md`, match its pinned `suite_version` during routine fixes/features; only migrate conventions to a newer `suite_version` when explicitly requested.
 * **Bug fix / UX tweak:** Update `spec/` if behavior changed → implement fix + regression test → run `spec/test-plan.md` → commit.
 * **New feature / schema change:** Update `spec/` first → create a new numbered DB migration (never wipe/recreate live tables) → implement & verify → test against a copy of production data if schema changed.
 * **Clean-room regeneration (explicit user opt-in only):** Export live data via the SSA's export hatch → regenerate code from updated `spec/` → migrate & re-import data → run full `spec/test-plan.md` before replacing the running instance.

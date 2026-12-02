@@ -27,13 +27,13 @@ Identify the user's primary driver(s):
 ### 3. The 3-Way Decision Gate
 Compare **Keep SaaS** vs. **Self-Host OSS** vs. **Build SSA**:
 * If mature, lightweight open-source self-hosted alternatives exist (e.g., Forgejo for GitHub, Actual Budget for YNAB, BookStack/Outline for Confluence, Vikunja for Trello), **explicitly name 1–2** and state whether hosting OSS beats building custom.
-* Recommend **Build SSA** only when OSS is too heavy/bloated, mismatches the user's workflow, or lacks bespoke shortcuts/fleet/MCP integration.
+* Recommend **Build SSA** only when OSS is too heavy/bloated, mismatches the user's workflow, or lacks bespoke shortcuts/suite/MCP integration.
 * **Conditional Go — BYOK AI Wrapper / Narrow Scope:** Flag this high-ROI archetype when a paid SaaS charges recurring fees primarily as a thin UI wrapper over frontier LLM, vision, or STT APIs (where a personal SSA + BYOK API key or local open model replaces the subscription for pennies/month), or when only a narrow personal slice of a larger app is needed.
 * If the verdict is **No-Go (Keep SaaS or Self-Host OSS)**, present the reasoning clearly and stop unless the user explicitly overrides.
 
 ### 4. Problem-First Stack Evaluation
 Evaluate what stack would be **ideal for this specific SSA** (considering data model, UI interactivity like drag-and-drop/rich text, background jobs, real-time needs, single-binary/container simplicity, and deployment target) and note **what—if anything—would be lost by using a different stack**.
-* **Precedence Rule:** If the user specifies a preferred stack or has existing `fleet-conventions.md` defaults, **adopt that stack** unless there is a concrete incompatibility or major tradeoff—in which case flag it clearly during Round 1.
+* **Precedence Rule:** If the user specifies a preferred stack or has existing `SUITE.md` defaults, **adopt that stack** unless there is a concrete incompatibility or major tradeoff—in which case flag it clearly during Round 1.
 
 ### 5. Complexity Tier Estimate
 Classify the probable scope:
@@ -47,7 +47,7 @@ Classify the probable scope:
 
 Do **not** ask the user to fill out a blank page. Map the target SaaS's real feature modules first and propose a **pre-filled Strip / Keep / Drop draft** for fast refinement.
 
-### Round 1 — Deployment, Tenancy, Fleet, Stack & VCS
+### Round 1 — Deployment, Tenancy, Suite, Stack & VCS
 Confirm or clarify:
 1. **Tenancy & Users:**
    * **Solo Local:** 1 user on `localhost` (zero app auth).
@@ -58,11 +58,12 @@ Confirm or clarify:
    * **Low** (scratchpads, bookmarks)
    * **Medium** (tasks, personal wiki)
    * **Critical** (invoicing, accounting, client CRM — mandates versioned DB migrations + automated off-machine backups)
-4. **Fleet Conventions:** Ask whether the user:
-   * Already has a `fleet-conventions.md` to inherit (shared stack, CSS tokens, auth contract, API/MCP conventions),
-   * Wants to **create** a reusable `fleet-conventions.md` during this project for future SSAs, or
+4. **Suite Conventions (`SUITE.md`):** Ask whether the user:
+   * Already has a `SUITE.md` ([trnrhx/suite-md](https://github.com/trnrhx/suite-md)) to inherit (shared stack defaults, `--suite-*` / `DESIGN.md` tokens, 3-lane auth, `/healthz`, safe backups/export, optional discovery & MCP conventions),
+   * Wants to **create** a reusable `SUITE.md` during this project (or via the `suite-md` skill if installed), or
    * Wants this SSA to be **standalone**.
-5. **Stack & VCS Confirmation:** Present the problem-first stack evaluation (respecting any fleet/user preference and noting any tradeoffs) and confirm version control preference (Git initialized by default for Medium/Large/Critical apps; optional for tiny scratchpads).
+   * When inheriting or creating `SUITE.md`, also confirm the app's `surface` (`web-app` | `static-web` | `native-client` | `cli` | `service`) and whether its datastore is `isolated` (default) or a shared-store / multi-lens store (requiring 1 declared Schema Owner + 1 Backup Owner).
+5. **Stack & VCS Confirmation:** Present the problem-first stack evaluation (respecting any `SUITE.md` / user preference and noting any tradeoffs) and confirm version control preference (Git initialized by default for Medium/Large/Critical apps; optional for tiny scratchpads).
 
 ### Round 2 — Usage Audit & Feature Pruning
 1. **Confirm Default Strip List (SaaS Feature Tax):** Multi-tenancy (`org_id` isolation), billing/plans/metering, public signup/onboarding, enterprise SSO (SAML/SCIM), granular RBAC, admin dashboards, cookie banners, compliance scaffolding (GDPR/SOC2 plumbing), API versioning, i18n.
@@ -94,15 +95,16 @@ Write `discovery-brief.md` in the project root and ask the user to approve it be
 
 ## 2. Stack Evaluation & Choice
 - **Chosen Stack:** <Frontend / Backend / DB / Packaging>
-- **Source of Choice:** Problem-First Ideal | Fleet Conventions | User Preference
+- **Source of Choice:** Problem-First Ideal | SUITE.md | User Preference
 - **Tradeoffs / What Would Be Lost Otherwise:** <Concise note>
 
-## 3. Deployment, Tenancy, Fleet & VCS Profile
+## 3. Deployment, Tenancy, Suite & VCS Profile
 - **Tenancy:** Solo Local | Solo Remote | Small Business (N users)
 - **Host & Access Boundary:** <e.g., Local Docker, Tailscale, CF Access, JWT>
 - **Client & Offline Needs:** <Desktop / Mobile PWA / Offline>
 - **Data Criticality & Backup Tier:** Low | Medium | Critical
-- **Fleet Mode:** Standalone | Inherit `fleet-conventions.md` | Create `fleet-conventions.md`
+- **Suite Mode:** Standalone | Inherit SUITE.md (pin suite_version: <ver>, surface: <profile>) | Create SUITE.md
+- **Data Ownership:** Isolated (default) | Shared-Store (shared:<id>, role: owner | reader-writer)
 - **VCS Preference:** Git | None | Other
 
 ## 4. Scoped Feature Matrix
@@ -120,6 +122,6 @@ Write `discovery-brief.md` in the project root and ask the user to approve it be
 
 ## 6. Data Migration & External Integrations
 - **Migration Source & Format:** <None | CSV/JSON/API + volume + attachments>
-- **External Integrations:** <PDF, email, webhooks, fleet APIs, etc.>
+- **External Integrations:** <PDF, email, webhooks, suite APIs, etc.>
 - **AI Inference Mode (if BYOK/Local Wrapper):** Cloud BYOK API | Local-Only (Ollama/Whisper) | N/A *(note privacy boundary)*
 ```

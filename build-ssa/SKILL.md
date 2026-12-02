@@ -34,7 +34,7 @@ Execute phases in order. **Load each phase's reference file only when entering t
 
 ### Phase 1 — Triage, Deployment Profile & Usage Audit
 * **Load:** [phase-1-triage-and-audit.md](./references/phase-1-triage-and-audit.md)
-* **Goal:** Run fast initial triage (Keep SaaS vs. Self-Host OSS vs. Build SSA + problem-first stack evaluation), conduct a 2–3 round opinionated interview (deployment, tenancy, fleet conventions, usage audit, bespoke superpowers, explicit MCP opt-in, migration), and produce `discovery-brief.md`.
+* **Goal:** Run fast initial triage (Keep SaaS vs. Self-Host OSS vs. Build SSA + problem-first stack evaluation), conduct a 2–3 round opinionated interview (deployment, tenancy, suite conventions (`SUITE.md`), usage audit, bespoke superpowers, explicit MCP opt-in, migration), and produce `discovery-brief.md`.
 * **Exit Gate:** User approves `discovery-brief.md` (or accepts an early No-Go / OSS recommendation).
 
 ### Phase 2 — Pre-Build Spec Suite & Prerequisites
@@ -61,7 +61,7 @@ If invoked in a workspace that already has `spec/` and a working SSA, **skip Pha
 1. **Never skip Phase 1 triage.** Always evaluate Keep SaaS vs. Self-Host OSS vs. Build SSA first.
 2. **Never write application code before Phase 2 approval.** Both the 1-page Spec Review Brief and blocking User Prerequisites must be confirmed.
 3. **Always generate all 5 files in `spec/`.** Scale depth concisely for small apps; never omit files.
-4. **No hardcoded default stack.** Evaluate the ideal stack problem-first during triage, honoring existing `fleet-conventions.md` or user preferences unless a concrete incompatibility exists.
+4. **No hardcoded default stack.** Evaluate the ideal stack problem-first during triage, honoring existing `SUITE.md` or user preferences unless a concrete incompatibility exists.
 5. **Never assume MCP/agent integration.** Ask explicitly in Phase 1 whether the user wants it or has reasons to omit it.
 6. **Progressive disclosure.** Only read each phase reference file when entering that phase.
 7. **Protect secrets.** Never hardcode or commit credentials, API keys, or raw SaaS data exports into code or `spec/`.

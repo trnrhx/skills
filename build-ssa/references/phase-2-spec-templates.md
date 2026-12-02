@@ -6,7 +6,7 @@ Transform the approved `discovery-brief.md` into a durable, version-controlled `
 * **Always generate all 5 files** inside `spec/`: `requirements.md`, `design-system.md`, `technical-design.md`, `test-plan.md`, and `build-plan.md`.
 * **Scale depth proportionally:** Keep the 5 files concise and tight for Small apps; expand detail for Medium/Large apps. Never omit a file.
 * **Evolution-ready default:** Specify real versioned schema migrations and clean modular boundaries so live user data can evolve safely. Only design for clean-room full regeneration if the user explicitly opted in.
-* **Fleet integration:** If `discovery-brief.md` specifies `fleet-conventions.md`, inherit its tokens/auth/API conventions (or generate `fleet-conventions.md` if creating a new fleet standard).
+* **Suite integration:** If `discovery-brief.md` specifies `SUITE.md`, inherit its surface profile rules, `design` / `--suite-*` tokens, 3-lane auth, backup/export mode, optional `/.well-known/suite-app.json` discovery, RFC 9457 error envelope, and AI/BYOK `.env` vars (or generate a lean `SUITE.md` + `suite-tokens.css` if creating a new suite), and record the pinned `suite_version`.
 
 ---
 
@@ -22,8 +22,8 @@ Must include:
 * **BYOK / Local-Model Wrapper Rules (if applicable):** Treat system prompts/rubrics as editable config (config file or settings UI, never buried hardcoded strings); specify AI latency/failure UX (streaming or progress indicators, graceful timeout/429 handling, and manual user override of AI outputs); and state the data-leaving-machine privacy boundary (what may go to cloud APIs vs. what must stay strictly local).
 
 ### 2. `spec/design-system.md` — Visual & Interaction Anchor ("Look & Feel")
-Prevents visual drift across iterations and keeps multi-app fleets cohesive:
-* **Fleet Inheritance:** Reference `fleet-conventions.md` if applicable.
+Prevents visual drift across iterations and keeps multi-app suites cohesive:
+* **Suite & Design Inheritance:** Reference `SUITE.md` (and `DESIGN.md` if linked) when applicable. For web apps using `SUITE.md`, specify vendored-first `suite-tokens.css`, OS `prefers-color-scheme` default, `>= 44×44px` mobile touch targets, quiet operator chrome (tucking export/backup/MCP/`suite_version` into Settings or palette), and an optional zero-CORS `SUITE_APPS` switcher.
 * **Layout Shell:** Fixed navigation structure (sidebar, header, modals, drawers) for web/UI apps, or command/window layout for CLI and desktop apps.
 * **Design Tokens:** Concrete CSS custom properties (light/dark themes, typography, spacing, border radii, semantic status colors) for web apps; for non-web apps (CLI, menu-bar/tray, native desktop/mobile), specify output formatting, UI conventions, and system integration rules instead.
 * **Interaction & Keyboard Contract:** Preserved UX anchors (`Cmd+K` palette, `/` search, inline editing, auto-save debounce timing, optimistic UI rules, global hotkeys, responsive breakpoints).
@@ -32,9 +32,9 @@ Prevents visual drift across iterations and keeps multi-app fleets cohesive:
 Defines all cross-layer seams *before* coding:
 * **Stack & Packaging Topology:** Chosen stack from `discovery-brief.md`; prefer single-port packaging (backend serving compiled frontend + `/api/*` + `/healthz`) for web apps to eliminate CORS/proxy friction, or a clean native binary / installable bundle for desktop and CLI apps.
 * **Database Schema & Migrations:** Exact tables, PKs, foreign keys (`ON DELETE` behavior), indexes, and a **versioned migration mechanism** (e.g., numbered SQL migrations, Alembic, Drizzle) for Medium/Critical data.
-* **API Contract:** Complete route list, request/response shapes, and standard error envelope. If MCP is enabled, specify how MCP tools call the REST API or shared service layer (never bypassing validation with raw SQL).
-* **Auth & Security Boundary:** Exact implementation matching Phase 1's tier (`127.0.0.1` local bind, Tailscale/Cloudflare Access headers, single-user passkey/session, or small-team JWT), input validation, and upload/HTML sanitization rules.
-* **Backup & Restore Contract:** Automated backup target/schedule matching data criticality plus restore procedure.
+* **API Contract:** Complete route list, request/response shapes, and standard error envelope (use RFC 9457 `application/problem+json` and authenticated `GET /.well-known/suite-app.json` with `lifecycle` hint when using `SUITE.md` Discovery). If MCP is enabled, specify how MCP tools call the REST API or shared service layer (never bypassing validation with raw SQL).
+* **Auth & Security Boundary:** Exact implementation matching Phase 1's tier (`127.0.0.1` local bind, Tailscale/Cloudflare Access headers, single-user passkey/session, or small-team JWT), input validation, and upload/HTML sanitization rules. When using `SUITE.md`, enforce the 3-lane split: Lane A (Interactive browser), Lane B (non-browser `/api/*`, `/mcp`, `/api/export` returning `401`/`403` JSON—never HTML login redirects), and optional Lane C (`/share/<token>` scoped share routes).
+* **Backup & Restore Contract:** Automated backup target/schedule matching data criticality plus restore procedure (using `SUITE.md`'s `local-snapshot`, `remote-export`, or `provider-native` mode—and declaring Schema/Backup Owner if sharing a store).
 * **BYOK / Local-Model Adapter & Guardrails (if applicable):** Isolate all model calls behind a thin provider adapter configured via `.env` (`AI_PROVIDER`, `AI_BASE_URL`, `AI_MODEL`, `AI_API_KEY`) for 1-line model/provider swapping; enforce strict structured-output validation (Zod/Pydantic) with bounded retries (1–2 max); specify cost/input guardrails (file size/audio duration caps, timeouts, `max_tokens`, lightweight local usage/cost logging); and keep BYOK keys strictly server-side (never in client bundles).
 
 ### 4. `spec/test-plan.md` — Verification Contract ("Proof It Works")
@@ -45,6 +45,7 @@ Maps requirements to automated proof:
 * **Optional Visual Verification (UI apps):** Key routes/viewports to screenshot and check against `spec/design-system.md` if visual verification is requested.
 * **MCP Smoke Tests (if enabled):** Tool discovery + read/write round-trip against an isolated test DB.
 * **BYOK / Local-Model Two-Tier Testing (if applicable):** Run default unit, API, and Playwright E2E suites against a deterministic `mock` provider (returning canned structured JSON plus simulated timeout/429/malformed-JSON failures), paired with a separate opt-in live smoke test (1–3 real calls) against the actual BYOK key or local model endpoint.
+* **Suite Conformance Checks (if using `SUITE.md`):** Verify minimal unauthenticated `GET /healthz`, Lane B `401`/`403` JSON (no HTML redirects), authenticated `GET /.well-known/suite-app.json` (if enabled), vendored CSS / OS dark mode, and pinned `suite_version`.
 * **Definition of Done:** Exact commands that must pass before Phase 3 completes.
 
 ### 5. `spec/build-plan.md` — Execution Playbook ("Order of Operations")

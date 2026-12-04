@@ -15,6 +15,31 @@ The skills within this collection generally fall across two primary operational 
 
 ---
 
+## Installation - Terminal
+
+To install the full set of skills, run the command below from your project root:
+
+```console
+npx skills add trnrhx/skills
+```
+
+To install individual skills, run the command below from your project root after changing the placeholder text to the name of the skill:
+
+```console
+npx skills add https://github.com/trnrhx/skills --skill <name of the skill>
+```
+
+---
+
+## Installation - Prompt
+
+To install skills as needed, send the following prompt to your AI agent:
+
+```shell-session
+Use the skills in "https://github.com/trnrhx/skills" that are relevant to the current task. Run `npx skills add "https://github.com/trnrhx/skills"` and select the relevant skills, then follow their instructions.
+```
+
+---
 ## Repository Structure
 
 Each custom skill resides in its own isolated directory named after its canonical identifier, containing a primary `SKILL.md` definition file alongside any relevant reference documentation:

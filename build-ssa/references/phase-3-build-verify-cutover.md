@@ -70,6 +70,7 @@ When replacing a populated SaaS:
    * Implement automated backups per `spec/technical-design.md` (e.g., scheduled SQLite `.backup` / Litestream / `pg_dump` to local archive or S3/R2).
    * Create `scripts/restore.*` and **test restoring into a scratch target at least once**.
 3. **Operational Handoff (`README.md` + `CUTOVER.md`):**
+   *(On web/chat surfaces without filesystem access, output `README.md` and `CUTOVER.md` in separate turns to avoid broken markup.)*
    * **`README.md`:** One-command start/stop, `.env` setup, backup/restore commands, MCP client configuration (if enabled), how to evolve the app, and (if BYOK/local wrapper) how to swap providers/models via `.env`, where to customize prompts, and rough expected per-call cost.
    * **`CUTOVER.md`:** Concrete parallel-run checklist:
      1. Run `import-<saas> --dry-run` and review warnings.

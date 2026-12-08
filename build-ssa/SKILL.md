@@ -45,6 +45,7 @@ Execute phases in order. **Load each phase's reference file only when entering t
   3. `spec/technical-design.md`
   4. `spec/test-plan.md`
   5. `spec/build-plan.md`
+* **Surface-Aware Generation:** Surfaces with filesystem access write all 5 `spec/` files directly in one go. Web/chat surfaces without filesystem access step through generating **one file per turn** to prevent truncation and broken markup.
 * **Exit Gate:** Present a **1-page Spec Review Brief** and an explicit **User Prerequisites Checklist** (anything the agent cannot do autonomously—external accounts/hosting, API keys/secrets, SaaS data exports, local runtimes). Wait for user approval and confirmation of blocking prerequisites before coding.
 
 ### Phase 3 — Build, Verify, Migrate & Harden

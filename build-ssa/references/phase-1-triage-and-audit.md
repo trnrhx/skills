@@ -82,7 +82,7 @@ Confirm or clarify:
 
 ## Phase 1 Exit Artifact: `discovery-brief.md`
 
-Write `discovery-brief.md` in the project root and ask the user to approve it before entering Phase 2:
+Write `discovery-brief.md` in the project root (or output it as a standalone document if on a web/chat surface without filesystem access) and ask the user to approve it before entering Phase 2:
 
 ```markdown
 # Discovery Brief: <App Name> (Replacing <Target SaaS(s)>)

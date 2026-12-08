@@ -4,6 +4,9 @@ Transform the approved `discovery-brief.md` into a durable, version-controlled `
 
 ## Rules for Phase 2
 * **Always generate all 5 files** inside `spec/`: `requirements.md`, `design-system.md`, `technical-design.md`, `test-plan.md`, and `build-plan.md`.
+* **Surface-Aware Generation Mode:**
+  * *With filesystem access:* Generate and write all 5 files to `spec/` directly in one pass, then present the Phase 2 Exit Gate handoff.
+  * *Without filesystem access (web/chat UI):* Step through generating **one file per turn** in order (`spec/requirements.md` → `spec/design-system.md` → `spec/technical-design.md` → `spec/test-plan.md` → `spec/build-plan.md`, and `SUITE.md` first if creating one), pausing after each file so the user can save it and reply to continue—preventing long-response truncation and broken markup. Present the Phase 2 Exit Gate handoff after the final file.
 * **Scale depth proportionally:** Keep the 5 files concise and tight for Small apps; expand detail for Medium/Large apps. Never omit a file.
 * **Evolution-ready default:** Specify real versioned schema migrations and clean modular boundaries so live user data can evolve safely. Only design for clean-room full regeneration if the user explicitly opted in.
 * **Suite integration:** If `discovery-brief.md` specifies `SUITE.md`, inherit its surface profile rules, `design` / `--suite-*` tokens, 3-lane auth, backup/export mode, optional `/.well-known/suite-app.json` discovery, RFC 9457 error envelope, and AI/BYOK `.env` vars (or generate a lean `SUITE.md` + `suite-tokens.css` if creating a new suite), and record the pinned `suite_version`.
@@ -61,7 +64,7 @@ Maps requirements to automated proof:
 
 ## Phase 2 Exit Gate (Mandatory User Handoff)
 
-After writing all 5 files in `spec/`, present **both** of the following in chat and wait for user approval before starting Phase 3:
+After all 5 files in `spec/` are generated, present **both** of the following in chat and wait for user approval before starting Phase 3:
 
 ### 1. 1-Page Spec Review Brief
 A concise, scannable summary so the user can approve without reading thousands of lines:

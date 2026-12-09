@@ -67,6 +67,19 @@ Draft the final response strictly following the Phase 3 budget:
 2. **Compress or omit noise.** Do not add a "Other Topics Discussed" section to be polite. If a 2,000-word debate has zero causal weight, it gets zero sentences.
 3. **Flag Private-Context Blind Spots.** If a detail seems ambiguous because its importance depends on unstated user context (e.g., internal politics, undocumented preferences), add a single-line `[Verify]` note at the end rather than padding the main body.
 
+Anti-Patterns to Reject
+* The "Balanced" Summary: Giving 3 paragraphs to 3 sources when 1 source holds 90% of the risk.
+* The Recency Tail: Ending the response with whatever happened to be at the bottom of the transcript or Slack thread.
+* The Hedge Dump: Including Kill List items in a "Miscellaneous Notes" footer "just in case."
+* Volume Mimicry: Spending more words explaining a meeting argument than a hard technical deadline simply because the meeting had more words.
+
+Verification Checklist
+Before finalizing the output, confirm:
+* [ ] The headline/first paragraph reflects the highest counterfactual weight, not the most-discussed topic.
+* [ ] At least 2 high-word-count source sections were placed on the Kill List and actually omitted from the final prose.
+* [ ] No uniform per-source or per-section template was used.
+* [ ] The most recent input in the prompt was checked for recency bias against the Core Anchor.
+
 ---
 
 ## Scratchpad Template (Internal or Collapsible)
@@ -89,22 +102,3 @@ KILL LIST (Intentionally Dropped):
 BUDGET CHECK:
 - Tier 1 (~65%): <Items>
 - Tier 2 (~25%): <Items>
-Anti-Patterns to Reject
-The "Balanced" Summary: Giving 3 paragraphs to 3 sources when 1 source holds 90% of the risk.
-
-The Recency Tail: Ending the response with whatever happened to be at the bottom of the transcript or Slack thread.
-
-The Hedge Dump: Including Kill List items in a "Miscellaneous Notes" footer "just in case."
-
-Volume Mimicry: Spending more words explaining a meeting argument than a hard technical deadline simply because the meeting had more words.
-
-Verification Checklist
-Before finalizing the output, confirm:
-
-[ ] The headline/first paragraph reflects the highest counterfactual weight, not the most-discussed topic.
-
-[ ] At least 2 high-word-count source sections were placed on the Kill List and actually omitted from the final prose.
-
-[ ] No uniform per-source or per-section template was used.
-
-[ ] The most recent input in the prompt was checked for recency bias against the Core Anchor.

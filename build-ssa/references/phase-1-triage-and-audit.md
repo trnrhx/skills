@@ -53,7 +53,7 @@ Confirm or clarify:
    * **Solo Local:** 1 user on `localhost` (zero app auth).
    * **Solo Remote:** 1 user across devices (Tailscale / Cloudflare Tunnel + Access, or lightweight auth).
    * **Small Business / Household:** 2–15 trusted users, single-tenant, simple login + Admin/Member roles + `created_by`/`updated_by`.
-2. **Host Target, Client Surface & Offline Needs:** Local Docker Compose, home server/mini-PC, cheap VPS, or cloud serverless; desktop web vs. mobile/PWA; always-online vs. offline needs.
+2. **Host Target, Client Surface & Offline Needs:** Local Docker Compose, home server/mini-PC, cheap VPS, or cloud serverless; desktop web vs. mobile/PWA; always-online vs. offline needs. For non-local hosts, also ask for the SSH host/IP + username and sudo model (passwordless vs. password-prompted).
 3. **Data Criticality:**
    * **Low** (scratchpads, bookmarks)
    * **Medium** (tasks, personal wiki)
@@ -77,6 +77,21 @@ Confirm or clarify:
 3. **AI Inference Mode (if BYOK / Local-Model Wrapper):** Ask whether inference should use a **Cloud BYOK API** or a **Local-Only model** (e.g., Ollama, `whisper.cpp`), and capture any privacy constraint against data leaving the machine.
 4. **Mandatory External Touchpoints:** PDF/CSV exports, email sending, webhooks, ICS calendar feeds, or cross-tool APIs.
 5. **Data Migration & Domain Edge Cases:** Export format, approximate volume, attachments/images, currency precision (integer cents), timezones, soft vs. hard delete, and parent-delete semantics (cascade vs. orphan).
+
+---
+
+## Step 1C: Target Host Probe (Non-Local Hosts)
+
+Skip for `Solo Local`. When targeting a remote/home host that the agent can reach over SSH, run **one read-only probe command** before finalizing `discovery-brief.md` to record real facts:
+* CPU arch (`uname -m`), OS & version (`/etc/os-release`)
+* Free RAM & disk (`free -m`, `df -h`)
+* Container runtime, Compose, and `buildx` versions (if applicable)
+* Cgroup memory accounting status (whether container `mem_limit` / `docker stats` work)
+* Existing listeners on planned ports (`ss -tlnp`)
+* DNS resolver & Tailscale / tunnel status
+* Deploy user `uid`/`gid` (`id`) and presence of required CLIs (e.g., `rclone`, `sqlite3`, `python3`)
+
+Record the results under `## 7. Host Facts` in `discovery-brief.md` so `spec/technical-design.md` cites verified facts rather than guesses. If the host is not reachable yet, flag `"Run Target Host Probe"` as `[Blocking before Phase 3]` in Phase 2.
 
 ---
 
@@ -122,6 +137,11 @@ Write `discovery-brief.md` in the project root (or output it as a standalone doc
 
 ## 6. Data Migration & External Integrations
 - **Migration Source & Format:** <None | CSV/JSON/API + volume + attachments>
-- **External Integrations:** <PDF, email, webhooks, suite APIs, etc.>
+- **External Integrations:** <PDF, email, webhooks, fleet APIs, etc.>
 - **AI Inference Mode (if BYOK/Local Wrapper):** Cloud BYOK API | Local-Only (Ollama/Whisper) | N/A *(note privacy boundary)*
+
+## 7. Host Facts (Non-Local Targets)
+- **Arch / OS / Resources:** <N/A for Solo Local | e.g., arm64, Debian 13, 1.1 GB free RAM, disk>
+- **Runtime & Capabilities:** <Docker/Compose/buildx, cgroup memory accounting, uid/gid, existing port listeners>
+- **Network & Installed CLIs:** <DNS/Tailscale status, presence of rclone/sqlite3/python3; or "Pending Probe">
 ```

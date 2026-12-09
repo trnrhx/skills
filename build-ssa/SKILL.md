@@ -34,7 +34,7 @@ Execute phases in order. **Load each phase's reference file only when entering t
 
 ### Phase 1 — Triage, Deployment Profile & Usage Audit
 * **Load:** [phase-1-triage-and-audit.md](./references/phase-1-triage-and-audit.md)
-* **Goal:** Run fast initial triage (Keep SaaS vs. Self-Host OSS vs. Build SSA + problem-first stack evaluation), conduct a 2–3 round opinionated interview (deployment, tenancy, suite conventions (`SUITE.md`), usage audit, bespoke superpowers, explicit MCP opt-in, migration), and produce `discovery-brief.md`.
+* **Goal:** Run fast initial triage (Keep SaaS vs. Self-Host OSS vs. Build SSA + problem-first stack evaluation), conduct a 2–3 round opinionated interview (deployment, tenancy, suite conventions (`SUITE.md`), usage audit, bespoke superpowers, explicit MCP opt-in, migration), run a **Target Host Probe** (for non-local hosts), and produce `discovery-brief.md`.
 * **Exit Gate:** User approves `discovery-brief.md` (or accepts an early No-Go / OSS recommendation).
 
 ### Phase 2 — Pre-Build Spec Suite & Prerequisites
@@ -50,8 +50,8 @@ Execute phases in order. **Load each phase's reference file only when entering t
 
 ### Phase 3 — Build, Verify, Migrate & Harden
 * **Load:** [phase-3-build-verify-cutover.md](./references/phase-3-build-verify-cutover.md)
-* **Goal:** Initialize VCS (per preference), build foundation-first, execute `spec/build-plan.md` (one-shot for Small SSAs; mid-build checkpoints for Medium/Large SSAs), verify against the packaged build, implement an idempotent SaaS importer, configure backups + tested restore, and deliver `README.md` + `CUTOVER.md`.
-* **Exit Gate:** `spec/test-plan.md` passes against the packaged build, backups/restore are verified, and `CUTOVER.md` is ready for parallel-run validation.
+* **Goal:** Initialize VCS (per preference), build foundation-first, execute `spec/build-plan.md` (one-shot for Small SSAs; mid-build checkpoints + per-phase **Review Gate** for Medium/Large SSAs), verify against the packaged build (including **Upgrade Gate**), implement an idempotent SaaS importer, configure backups + tested restore, run **Step 3E Deploy & Verify on Target** (for non-local hosts), and deliver `README.md` + `CUTOVER.md`.
+* **Exit Gate:** `spec/test-plan.md` passes against the packaged build (including Upgrade Gate), verified on target (for non-local hosts), remote backup/restore is verified, and `CUTOVER.md` is ready for parallel-run validation.
 
 ## Post-Launch Evolution Mode
 

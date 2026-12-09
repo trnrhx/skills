@@ -45,6 +45,7 @@ Maps requirements to automated proof:
 * **Backend, Domain & Migration Tests:** Clean-DB migration boot, CRUD/validation/error tests, cascade/orphan behavior, domain math.
 * **Importer Tests (if migrating):** Automated round-trip test using a sanitized fixture matching the incumbent SaaS export format.
 * **E2E Tests (against packaged artifact):** Playwright E2E (for web/PWA) or equivalent end-to-end CLI/desktop integration tests (for non-web) running against the packaged container, binary, or bundle—covering critical weekly loops, Bespoke Superpowers, empty/error states, keyboard shortcuts, and dark mode, asserting **zero uncaught console errors and zero unexpected 4xx/5xx responses**.
+* **Upgrade Gate (N → N+1):** Test app upgrade (load build N → deploy N+1 → reload → assert N+1 activates, including PWA Service Worker activation / stale lazy-chunk recovery) and data upgrade (start N+1 against a data dir created by N once >1 migration exists).
 * **Optional Visual Verification (UI apps):** Key routes/viewports to screenshot and check against `spec/design-system.md` if visual verification is requested.
 * **MCP Smoke Tests (if enabled):** Tool discovery + read/write round-trip against an isolated test DB.
 * **BYOK / Local-Model Two-Tier Testing (if applicable):** Run default unit, API, and Playwright E2E suites against a deterministic `mock` provider (returning canned structured JSON plus simulated timeout/429/malformed-JSON failures), paired with a separate opt-in live smoke test (1–3 real calls) against the actual BYOK key or local model endpoint.
@@ -54,11 +55,12 @@ Maps requirements to automated proof:
 ### 5. `spec/build-plan.md` — Execution Playbook ("Order of Operations")
 * **Execution Strategy:**
   * *Small SSA:* Single-agent autonomous one-shot execution through the phases below.
-  * *Medium / Large SSA:* Phased execution with **explicit mid-build checkpoints** (e.g., pause after Foundation + Core MVP passes initial E2E) and optional parallel subagent lanes with **strict non-overlapping file ownership**.
+  * *Medium / Large SSA:* Phased execution with **explicit mid-build checkpoints**, a mandatory **per-phase Review Gate**, and optional parallel subagent lanes with **strict non-overlapping file ownership**.
 * **Phase 0/1 — Contract-First Foundation (Always Sequential):** Repo layout, VCS setup, manifests, lint/typecheck, `.env.example`, initial DB migration, shared types/API contract, `/healthz` server, container/packaging skeleton.
 * **Dependency-Ordered Feature Phases:** Logical slices with explicit file lists and per-phase smoke checks.
 * **Seam Integration Pass (if parallelized):** Full typecheck, build, and cross-layer contract check before E2E.
-* **Final Phase — Importer, Backups, Hardening & `CUTOVER.md`.**
+* **Final Phase — Importer, Backups, Hardening, Step 3E Deploy & Verify on Target (non-local hosts), & `CUTOVER.md`.**
+* **Required Section — `## Known Issues & Deferred Items`:** Include this section at the bottom of `spec/build-plan.md` (updated at every checkpoint and read first in Post-Launch Evolution Mode so deferred items never live only in chat).
 
 ---
 
@@ -75,6 +77,11 @@ A concise, scannable summary so the user can approve without reading thousands o
 
 ### 2. User Prerequisites Checklist (Human-Only Actions)
 List everything the agent **cannot** do autonomously, grouped by timing:
-* **`[Blocking before Phase 3]`** — Items needed before coding/testing can finish (e.g., Docker/runtime installed, external API keys/secrets for `.env`, cloud provider dashboard spend cap or local model runtime like `ollama`/`whisper.cpp` with pulled weights & RAM/GPU headroom, hosting/VPS/Tailscale/Cloudflare account setup, sample SaaS export file for fixture testing).
+* **`[Blocking before Phase 3]`** — Items needed before coding/testing can start: required agent permissions (`shell`, `file writes`, `SSH` if deploying), Target Host Probe output (if host was unreachable in Phase 1), Docker/runtime installed, external API keys/secrets for `.env`, cloud provider dashboard spend cap or local model runtime (`ollama`/`whisper.cpp` with pulled weights & RAM/GPU headroom), hosting/VPS/Tailscale/Cloudflare account setup, and sample SaaS export file for fixture testing.
 * **`[Needed at Checkpoint]`** — Items needed for mid-build review (e.g., user available to test localhost URL at Checkpoint 1, live BYOK key or local model running if opting into the live smoke test).
-* **`[Needed before Cutover]`** — Items needed for final migration & go-live (e.g., full production SaaS export, S3/R2 backup credentials, DNS cutover).
+* **`[Needed before Cutover]`** — Items needed for final migration & go-live (e.g., full production SaaS export, S3/R2/Drive backup credentials, DNS cutover).
+* **Target Host Access (if non-local):** Include SSH alias/IP + username, authorized key setup (give the 1-line OS-appropriate copy command), sudo availability, and **one consolidated copy-paste batch of all `sudo` commands** handed over early.
+* **External Service / Backup Auth Lifecycle:** Verify non-expiring token lifecycles (especially Testing-mode expiry and shared-client rate limits) and publish before first OAuth authorize:
+  * *Google Drive (rclone):* own OAuth Desktop client + Drive API enabled + branding/policy URLs + **published** (not Testing, which expires refresh tokens in 7 days) + `drive.file`; authorize *after* publishing.
+  * *S3 / Cloudflare R2:* bucket + least-privilege scoped key.
+  * *Backblaze B2:* bucket + scoped application key.

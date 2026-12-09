@@ -93,26 +93,3 @@ These skills can be consumed across multiple agent runtimes and orchestration ha
 * **Direct Instruction Overlay:** Embed select skill bodies directly into custom system instructions or workspace rule configurations.
 
 ---
-
-## Adding New Skills
-
-To add a new capability without disrupting downstream discovery engines:
-
-1. Create a root-level directory using lowercase alphanumeric characters and hyphens:
-```bash
-mkdir <new-skill-identifier>
-
-```
-
-
-2. Create `SKILL.md` within the directory:
-```bash
-touch <new-skill-identifier>/SKILL.md
-
-```
-
-
-3. Populate the frontmatter with an exact name match (`name: <new-skill-identifier>`) and specific trigger keywords in the `description`.
-4. Keep core instructions declarative, concise, and focused on a single operational domain. Move supplementary checklists or schemas into a `references/` subfolder if the file exceeds standard context budgets.
-
----

@@ -1,11 +1,6 @@
 ---
 name: salience-triage
-description: Counteracts LLM attention dilution, recency bias, and RLHF equal-treatment
-  habits when synthesizing messy, multi-source, or long-context inputs. Enforces
-  a four-stage pre-writing workflow—Core Anchor locking, Counterfactual Deletion
-  scoring, Power-Law Budgeting with an explicit Kill List, and Asymmetric
-  Synthesis—so high-leverage, low-token facts drive the output instead of
-  high-word-count noise.
+description: Counteracts LLM attention dilution, recency bias, and RLHF equal-treatment habits when synthesizing messy, multi-source, or long-context inputs. Enforces a four-stage pre-writing workflow—Core Anchor locking, Counterfactual Deletion scoring, Power-Law Budgeting with an explicit Kill List, and Asymmetric Synthesis—so high-leverage, low-token facts drive the output instead of high-word-count noise.
 ---
 
 # Salience Triage
